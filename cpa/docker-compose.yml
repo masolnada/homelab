@@ -1,6 +1,6 @@
 services:
   9router:
-    image: decolua/9router:latest@sha256:4316fefb95ea642d57db885d906b1227b1768b15ac5def314621fd781da7b3f1
+    image: decolua/9router:latest@sha256:1490de1ceac4e4f24b2ef7b17cd6b1100f9438868f4f23e9329fadc543785b84
     container_name: 9router
     restart: unless-stopped
     environment:
