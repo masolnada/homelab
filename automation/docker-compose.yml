@@ -334,27 +334,6 @@ services:
     networks:
       - proxy_net
 
-  nolimit-cardona-monitor:
-    # Built by deploy.sh from the app's own git repo (see registry/apps.conf) and
-    # stored in the local zot registry. The tag is a git ref in that repo (tag or
-    # commit) — bump it here to deploy a new version. The app repo is not tagged
-    # yet, hence the commit; switch to semver tags once it is.
-    image: localhost:5000/nolimit-cardona-monitor:0308c4a
-    container_name: nolimit-cardona-monitor
-    restart: unless-stopped
-    environment:
-      - TZ=${TIMEZONE}
-      # Optional seed chat; the bot also auto-subscribes any chat it joins or
-      # that sends /start or /gym. Leave empty to start with no subscribers.
-      - TELEGRAM_CHAT_ID=${NOLIMIT_TELEGRAM_CHAT_ID}
-      - TELEGRAM_BOT_TOKEN=${NOLIMIT_TELEGRAM_BOT_TOKEN}
-    # Outbound only (trainin.app + Telegram); no inbound ports. State and the
-    # subscriber list persist here.
-    volumes:
-      - nolimit_cardona_data:/data
-    networks:
-      - proxy_net
-
 volumes:
   mosquitto_data:
   esphome_config:
@@ -364,7 +343,6 @@ volumes:
   influxdb_data:
   influxdb_config:
   grafana_data:
-  nolimit_cardona_data:
 
 networks:
   proxy_net:
