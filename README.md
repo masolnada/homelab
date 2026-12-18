@@ -369,6 +369,12 @@ the deploy.
 App git URLs live in `registry/apps.conf`. Full walkthrough, including adding a
 new app: [docs/deployments.md](docs/deployments.md).
 
+### Far
+
+[Far](far/README.md) is a private portfolio dashboard and scheduled updater.
+Release explicitly with `just deploy prod` from Far. The timer reconciles
+`far/version.env`, not Far’s `main`. An empty pin skips Far during setup.
+
 ### Agent Inbox
 
 The `agent` stack also runs `milverds-agent-inbox` from the full pinned Milverds
