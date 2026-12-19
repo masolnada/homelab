@@ -26,7 +26,9 @@ then requests `sudo -n ./deploy.sh far <full-sha>` over SSH. Where installed,
    `PORTFOLIO_ORIGIN`. Never expose the dashboard publicly.
 4. Release from Far. The VM builds the `app` and `gateway` Dockerfile targets
    at the same SHA, pushes missing images to Zot and waits up to 120 seconds
-   for Compose health. Only the on-demand updater gets the identity. Schedule
+   for Compose health. The dashboard starts the refresh worker as a dependency.
+   Only the worker and one-shot updater get the identity. The worker has no
+   bank session mount; page loads skip MyInvestor. Schedule
    `/opt/homelab/far/update.sh` as root at the existing refresh cadence instead
    of running Compose directly. It shares the deployment lock and skips a
    mismatched or unhealthy dashboard. Deployments never refresh providers.
@@ -41,7 +43,8 @@ retry even if SSH or verification failed. Check `journalctl -u homelab-deploy`
 and retry `just deploy prod` for the same Far revision, or run the scoped VM
 command with the published SHA. A different pin fails before applying Far.
 To roll back, revert the bump in homelab main and push, then reconcile the
-restored SHA. This does not undo data changes. There is no automatic rollback.
+restored SHA. For a release predating --watch-refresh, stop the refresh
+worker and revert the worker configuration too. This does not undo data changes. There is no automatic rollback.
 
 Offline checks: `bash far/test-release.sh` with Bash 4+ on `PATH`. No production
 access, registry or running Docker daemon is required.

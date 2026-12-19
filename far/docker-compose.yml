@@ -21,6 +21,7 @@ services:
     <<: *app
     user: "${DASHBOARD_UID:-10001}:${PORTFOLIO_GID:-10000}"
     command: ["--serve"]
+    depends_on: [refresh]
     restart: unless-stopped
     environment:
       PORTFOLIO_ROLE: dashboard
@@ -45,9 +46,8 @@ services:
       outside: {}
     ports: ["127.0.0.1:${PORTFOLIO_PORT:-8111}:8111"]
 
-  updater:
+  refresh: &refresh
     <<: *app
-    profiles: [jobs]
     user: "${UPDATER_UID:-10002}:${PORTFOLIO_GID:-10000}"
     depends_on: [gateway]
     stop_grace_period: 2m
@@ -62,14 +62,30 @@ services:
       query1.finance.yahoo.com: 172.30.251.2
       www.ecb.europa.eu: 172.30.251.2
       www.vanguard.co.uk: 172.30.251.2
+    command: ["--watch-refresh"]
+    restart: unless-stopped
+    healthcheck: {disable: true}
     volumes:
-      - {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/inventory", target: /app/data/inventory, read_only: true, bind: {create_host_path: false}}
-      - {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/published", target: /app/data/published, bind: {create_host_path: false}}
-      - {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/config", target: /app/data/config, read_only: true, bind: {create_host_path: false}}
-      - {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/secrets", target: /app/data/secrets, read_only: true, bind: {create_host_path: false}}
+      - &inventory {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/inventory", target: /app/data/inventory, read_only: true, bind: {create_host_path: false}}
+      - &published {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/published", target: /app/data/published, bind: {create_host_path: false}}
+      - &config {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/config", target: /app/data/config, read_only: true, bind: {create_host_path: false}}
+      - &secrets {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/secrets", target: /app/data/secrets, read_only: true, bind: {create_host_path: false}}
+      - &state {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/state", target: /app/data/state, bind: {create_host_path: false}}
+      - &identity {type: bind, source: "${PORTFOLIO_IDENTITY:-/etc/far/identity.agekey}", target: /run/far/identity, read_only: true, bind: {create_host_path: false}}
+
+  updater:
+    <<: *refresh
+    profiles: [jobs]
+    restart: "no"
+    command: []
+    volumes:
+      - *inventory
+      - *published
+      - *config
+      - *secrets
       - {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/sessions", target: /app/data/sessions, bind: {create_host_path: false}}
-      - {type: bind, source: "${PORTFOLIO_DATA:?set an absolute Far data path}/state", target: /app/data/state, bind: {create_host_path: false}}
-      - {type: bind, source: "${PORTFOLIO_IDENTITY:-/etc/far/identity.agekey}", target: /run/far/identity, read_only: true, bind: {create_host_path: false}}
+      - *state
+      - *identity
 
 networks:
   web:

@@ -9,6 +9,10 @@ export PATH="$root/bin:$PATH" LOG="$root/events"
 mkdir -p "$root"/{bin,far,registry,src}
 cp far/{release.sh,update.sh,docker-compose.yml,version.env} "$root/far/"
 cp far/.env.example "$root/far/.env"
+# The scoped release starts only dashboard and gateway explicitly.
+grep -Fq 'depends_on: [refresh]' far/docker-compose.yml
+grep -Fq 'command: ["--watch-refresh"]' far/docker-compose.yml
+if sed -n '/^  refresh:/,/^  updater:/p' far/docker-compose.yml | grep -q '/sessions'; then exit 1; fi
 sed 's|^BUILD_CACHE=.*|BUILD_CACHE="$HOMELAB_DIR/cache"|' deploy.sh > "$root/deploy.sh"
 sed "s|https://github.com/masolnada/far.git|$root/src|g" registry/apps.conf > "$root/registry/apps.conf"
 cd "$root"
