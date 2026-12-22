@@ -52,6 +52,10 @@
         description: phoenix.dev.milverds.com
 
 - Applications:
+    - Far:
+        icon: /icons/far.svg
+        href: https://far.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Private portfolio tracker
     - Navidrome:
         icon: navidrome
         href: https://music.{{HOMEPAGE_VAR_DOMAIN}}
