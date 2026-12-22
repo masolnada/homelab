@@ -202,7 +202,6 @@ Edit each stack's `.env` file in `/opt/homelab/` with your credentials:
 | `NAS_MEDIA_SHARE` | SMB share name for the media share (e.g. `media`) |
 | `NAS_MEDIA_USER` | NAS user for media share |
 | `NAS_MEDIA_PASSWORD` | NAS password for media share |
-| `IMMICH_VERSION` | Immich image tag (default: `release`) |
 | `IMMICH_DB_USER` | Postgres username for Immich (e.g. `immich`) |
 | `IMMICH_DB_PASSWORD` | Postgres password — generate with `openssl rand -base64 32` |
 | `IMMICH_DB_NAME` | Postgres database name (e.g. `immich`) |
