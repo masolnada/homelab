@@ -1,84 +1,21 @@
 ui:
   default-sort-by: group
 
-# Device notifications are aggregated by home-device-digest.timer at 08:00 Europe/Madrid.
-default-home-device: &home-device
-  group: Temperature sensors
-  url: http://influxdb:8086/api/v2/query?org=${INFLUXDB_ORG}
-  method: POST
-  interval: 5m
-  headers:
-    Authorization: "Token ${GATUS_INFLUXDB_TOKEN}"
-    Content-Type: application/vnd.flux
-    Accept: application/csv
-  body: |
-    from(bucket: "${INFLUXDB_BUCKET}")
-      |> range(start: -3h)
-      |> filter(fn: (r) => (r._measurement == "zigbee" or r._measurement == "esphome_heartbeat" or r._measurement == "shelly_em") and r.device == "[ENDPOINT_NAME]")
-      |> last()
-      |> map(fn: (r) => ({r with _value: "home_device_reporting"}))
-      |> keep(columns: ["_time", "_value"])
-  conditions:
-    - "[STATUS] == 200"
-    - "[BODY] == pat(*home_device_reporting*)"
-
+# Home devices are checked by the home VM's own Gatus. This one watches the
+# home VM itself, which cannot report its own failure.
 endpoints:
-  - name: shellypro3em-34987a44fb48
-    <<: *home-device
-    group: Energy meters
-
-  - name: entrance-button
-    <<: *home-device
-    group: Buttons
-
-  - name: dormitori-temp-sensor
-    <<: *home-device
-  - name: menjador-temp-sensor
-    <<: *home-device
-  - name: acollida-temp-sensor
-    <<: *home-device
-  - name: bany-temp-sensor
-    <<: *home-device
-  - name: marcscave-temp-sensor
-    <<: *home-device
-  - name: filament-box-1
-    <<: *home-device
-  - name: persiana-bany
-    <<: *home-device
-    group: Shutters
-  - name: persiana-conills
-    <<: *home-device
-    group: Shutters
-  - name: persiana-cuina-pica
-    <<: *home-device
-    group: Shutters
-  - name: persiana-cuina-sud
-    <<: *home-device
-    group: Shutters
-  - name: persiana-dormitori
-    <<: *home-device
-    group: Shutters
-  - name: persiana-habitacio-sud
-    <<: *home-device
-    group: Shutters
-  - name: persiana-marc-nord
-    <<: *home-device
-    group: Shutters
-  - name: persiana-marc-piscina
-    <<: *home-device
-    group: Shutters
-  - name: persiana-menjador
-    <<: *home-device
-    group: Shutters
-  - name: llum-ventilador-marc
-    <<: *home-device
-    group: Lights & fans
-  - name: llum-ventilador-marcscave
-    <<: *home-device
-    group: Lights & fans
-  - name: llum-ventilador-menjador
-    <<: *home-device
-    group: Lights & fans
+  - name: home-mqtt-broker
+    group: home VM
+    url: tcp://10.0.20.20:1883
+    interval: 1m
+    conditions:
+      - "[CONNECTED] == true"
+    alerts:
+      - type: telegram
+        description: "Home VM or its MQTT broker is unreachable"
+        failure-threshold: 5
+        success-threshold: 2
+        send-on-resolved: true
 
 external-endpoints:
   - name: milverds-brief

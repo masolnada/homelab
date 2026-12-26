@@ -32,7 +32,7 @@ The independent Docker Compose stacks share a single `proxy_net` bridge network:
 - **downloads/** — qBittorrent. Mounts full NAS media share.
 - **dashboard/** — Homepage + Docker socket proxy (Tecnativa). Homepage connects to the proxy over TCP:2375, never touches the Docker socket directly.
 - **registry/** — zot OCI registry for in-house app images, published on `127.0.0.1:5000` only (loopback is insecure-by-default for the Docker daemon, so no TLS or login is needed). Read-only web UI at `registry.<DOMAIN>`; Caddy 405s any non-GET/HEAD/OPTIONS request. Images are built on the VM by `deploy.sh` from each app's own git repo, listed in `registry/apps.conf`. See `docs/deployments.md`.
-- **automation/** — Mosquitto MQTT broker (1883 plain + 9001 websockets, published on the host) + ESPHome dashboard. The VM carries 10.0.20.20 as a secondary IP (netplan overlay) so ESPHome devices keep their baked-in broker address.
+- **automation/** — Gatus only. Home automation (Mosquitto, Zigbee2MQTT, ESPHome, Ring, home-agent) and 10.0.20.20 moved to the `home-infra` repo and VM on 2026-12-26; never start those services here.
 
 All inter-service traffic is plain HTTP over `proxy_net`. External access goes through Tailscale (WireGuard) → Caddy (TLS termination). NAS access is direct LAN via CIFS.
 
