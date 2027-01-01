@@ -50,7 +50,7 @@ export -f git
 reject() {
   if "$@" > failure 2>&1; then echo "Expected failure: $*" >&2; exit 1; fi
 }
-for stack in registry gateway security media contacts notes agent cpa automation dashboard; do
+for stack in registry gateway security media contacts notes gitea agent cpa automation dashboard; do
   mkdir -p "$stack"
   touch "$stack/docker-compose.yml"
 done

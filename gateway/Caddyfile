@@ -24,6 +24,11 @@
 		reverse_proxy navidrome:4533
 	}
 
+	@gitea host gitea.{$DOMAIN}
+	handle @gitea {
+		reverse_proxy gitea:3000
+	}
+
 	@contacts host contacts.{$DOMAIN}
 	handle @contacts {
 		reverse_proxy radicale:5232

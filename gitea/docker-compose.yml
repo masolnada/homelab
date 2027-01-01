@@ -1,0 +1,53 @@
+services:
+  gitea:
+    image: docker.gitea.com/gitea:29.0.0@sha256:33bc0c980fc8e4b4760f14b4c0beeed6c0539127f8c14d7b1a474091b54b2605
+    container_name: gitea
+    restart: unless-stopped
+    environment:
+      - TZ=${TIMEZONE}
+      - GITEA__server__DOMAIN=gitea.${DOMAIN:?}
+      - GITEA__server__ROOT_URL=https://gitea.${DOMAIN}/
+      - GITEA__server__DISABLE_SSH=true
+      - GITEA__database__DB_TYPE=sqlite3
+      - GITEA__security__INSTALL_LOCK=true
+      - GITEA__service__DISABLE_REGISTRATION=true
+      - GITEA__service__REQUIRE_SIGNIN_VIEW=true
+      - GITEA__repository__DEFAULT_PRIVATE=private
+    volumes:
+      - gitea_data:/data
+    networks:
+      - proxy_net
+    labels:
+      - docker-volume-backup.stop-during-backup=gitea
+
+  backup:
+    image: offen/docker-volume-backup:latest@sha256:26df48fdb7bd32f114fc7420beae3960055ae1f40ba5ff3bfd787cb5f15fefa5
+    container_name: gitea-backup
+    restart: unless-stopped
+    environment:
+      - BACKUP_CRON_EXPRESSION=0 3 * * *
+      - BACKUP_STOP_DURING_BACKUP_LABEL=gitea
+      - BACKUP_RETENTION_DAYS=30
+      - BACKUP_FILENAME=gitea-%Y-%m-%dT%H-%M-%S.tar.gz
+      - BACKUP_ARCHIVE=/archive/gitea
+      - TZ=${TIMEZONE}
+    volumes:
+      - gitea_data:/backup/gitea_data:ro
+      - nas_backup:/archive
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
+    networks:
+      - proxy_net
+
+volumes:
+  gitea_data:
+  nas_backup:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: //${NAS_IP}/${NAS_BACKUP_SHARE}
+      o: addr=${NAS_IP},username=${NAS_BACKUP_USER},password=${NAS_BACKUP_PASSWORD},file_mode=0700,dir_mode=0700
+
+networks:
+  proxy_net:
+    external: true

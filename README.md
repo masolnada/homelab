@@ -212,6 +212,16 @@ Edit each stack's `.env` file in `/opt/homelab/` with your credentials:
 | `NAS_BACKUP_USER` | NAS user for backup share |
 | `NAS_BACKUP_PASSWORD` | NAS password for backup share |
 
+**gitea/.env**
+
+Copy `gitea/.env.example`, using the gateway domain and the contacts backup settings. Create `gitea/` on the backup share before starting the stack. Gitea briefly stops at 03:00 for a daily backup of `/data` (repositories, SQLite and configuration), retained for 30 days.
+
+Use `https://gitea.<DOMAIN>` for the web UI and Git over HTTPS. Sign-in is required, registration is closed and new repositories default to private. On a fresh install, create the first admin on the VM:
+
+```bash
+sudo docker exec -u git gitea gitea admin user create --username marc --email "marc@gitea.<DOMAIN>" --admin --random-password --random-password-length 32 --must-change-password
+```
+
 **contacts/.env**
 
 | Variable | Description |
@@ -316,7 +326,7 @@ A wildcard A record (`*.<DOMAIN>`) points directly to the server IP in Cloudflar
 
 This pulls the repo, builds any in-house app image the stacks reference but the
 local registry does not have yet, then starts registry, gateway, security,
-media, contacts, notes, agent, cpa, automation, and dashboard in order.
+media, contacts, notes, gitea, agent, cpa, automation, and dashboard in order.
 `./start.sh` is the same thing without the git pull.
 
 Optionally install the timer so the VM reconciles itself every 10 minutes:

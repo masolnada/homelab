@@ -1,4 +1,10 @@
 - Infrastructure:
+    - Gitea:
+        icon: gitea
+        href: https://gitea.{{HOMEPAGE_VAR_DOMAIN}}
+        siteMonitor: http://gitea:3000/api/healthz
+        server: my-docker
+        container: gitea
     - TrueNAS:
         icon: truenas
         href: "{{HOMEPAGE_VAR_TRUENAS_URL}}"

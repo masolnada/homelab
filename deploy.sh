@@ -22,7 +22,7 @@ REGISTRY="localhost:5000"
 APPS_CONF="$HOMELAB_DIR/registry/apps.conf"
 BUILD_CACHE="/var/tmp/homelab-build"
 
-ALL_STACKS=(registry gateway security media contacts notes agent cpa automation dashboard)
+ALL_STACKS=(registry gateway security media contacts notes gitea agent cpa automation dashboard)
 
 PULL=1
 EXPECTED_FAR_SHA=
